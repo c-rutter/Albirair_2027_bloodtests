@@ -1,0 +1,64 @@
+
+#------------------------------------------------------------------------------#
+# Code repository for: Cost-Effectiveness of Blood-Based Colorectal Cancer
+# Screening in the US Population: A Microsimulation Study across Cohorts with
+# Heterogenous Screening Histories
+#
+# Author: Mohamed Albirair (credit: Pedro Nascimento de Lima)
+#------------------------------------------------------------------------------#
+
+#------------------------------------------------------------------------------#
+# Settings file
+# Use this file to set settings for this project and avoid hard-coding paths
+#------------------------------------------------------------------------------#
+
+# Population Blocks: 
+n_people: 10000000      # Number of cohort simulation for natural history runs
+n_blocks: 2             # Number of population blocks         
+seed: 1234              # Random seed to use
+pct_male: 0.502901924
+local: TRUE
+cohort_year: 1974
+# If true, figures use the presentation theme.
+pres_mode: TRUE
+# Paths:
+nh_folder: "./nh"
+tables_path: "./data/substit_scenarios.xlsx"
+posterior_path: "./data/2.9.0_Good_SimulatedParameters_20230712_1158PDT.csv"
+experiment_file: "./data/experiment.rds"
+full_screening_design_file: "./data/sc_design.rds"
+lean_experiment_file: "./data/experiment_lean.rds"
+data_folder: "./data"
+
+# Paths for Screening run:
+# For Bebop:
+# nh_runs_path: "C:/Users/da_di/Documents/UW PhD/FHCC/CRC/blood-test-dissemination/experiments/nh"
+
+# Local:
+nh_runs_path: "./experiments/nh"
+
+# Relative Paths
+# These paths are used depending on the context, hence no "." before the path
+model_output_path: "/out/model.rds"
+person_lesion_output_path: "/out/person_lesion.block_"
+output_path: "/out"
+summary_output_path: "/out/summary.csv"
+
+
+# Target path for data viz
+trgt_path_viz: "~/../OneDrive - Fred Hutchinson Cancer Research Center/AGA dissemination (paper 3)/Write-ups/Manuscript/Submission material/Resubmission 01 (feedback on 11-9-2026)/Figures"
+
+# Target path for tables
+trgt_path_tbl: "~/../OneDrive - Fred Hutchinson Cancer Research Center/AGA dissemination (paper 3)/Write-ups/Manuscript/Submission material/Resubmission 01 (feedback on 11-9-2026)/Tables"
+
+# SharePoint locations
+teams_loc: "~/../OneDrive - Fred Hutchinson Cancer Research Center/AGA dissemination (paper 3)"
+crcspin_scrndsgn_55yo: "Screening design/cohort_55/screening_design_blocks_1_2_55yo_cohort.csv"
+crcspin_scrndsgn_65yo: "Screening design/cohort_65/screening_design_blocks_1_2_65yo_cohort.csv"
+
+# External functions (local--not needed unless no internet access!):
+notin: "~/R/GitHub/my-R-functions/R/misc/notin.R"
+caviz_theme: "~/R/GitHub/my-R-functions/R/viz_ggplot/theme_caviz.R"
+decimal_to_ratio: "~/R/GitHub/my-R-functions/R/misc/decimal_to_ratio.R"
+explore_rdata: "~/R/GitHub/my-R-functions/R/misc/explore_rdata_obj.R"
+save_rdata_file: "~/R/GitHub/my-R-functions/R/misc/save_rdata.R"

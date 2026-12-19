@@ -1,0 +1,445 @@
+---
+title: 'AGA Paper 3: Primary Analyses'
+author: "Mohamed Albirair"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Prep
+
+```{r}
+# Load packages and functions-----------------------------if not loaded already!
+source(here::here("R", "library.R"))
+```
+
+```{r}
+# Load simulation data
+# load("../outputs/aga3_runs.RData")
+```
+
+# Question 1: Impact of Switching
+
+## Cost
+
+```{r}
+switch_costs_55_perf   <- viz_switch(metric_inpt     = "costs",
+                                     cohort_inpt     = 55,
+                                     adh_inpt        = "max",
+                                     threshold       = 0,
+                                     # text_x_ltt      = -300,
+                                     text_x_gtt      = -500,
+                                     text_acc_inpt   = 1,
+                                     text_scale_inpt = 1,
+                                     xlab_metric     = "cost (\u0394USD)",
+                                     xlab_scale      = "per person",
+                                     xlab_type       = "long") +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x.top = element_blank())
+```
+
+```{r}
+calc_switch_metric(metric_inpt = "costs") %>% 
+      filter(adh_scen_lab == "max",
+             cohort       == 55) %>% 
+      # group_by(test) %>%
+      group_by(run) %>% 
+      reframe(min_change = min(diff_metric),
+              max_change = max(diff_metric))
+```
+
+## QALYs
+
+```{r}
+switch_qalyg_55_perf   <- viz_switch(metric_inpt     = "qaly",
+                                     cohort_inpt     = 55,
+                                     adh_inpt        = "max",
+                                     threshold       = 0,
+                                     # text_x_ltt      = +0.012,
+                                     text_x_gtt      = +0.005,
+                                     text_acc_inpt   = 1e-3,
+                                     text_scale_inpt = 1,
+                                     xlab_metric     = "effectiveness (QALYG)",
+                                     xlab_scale      = "per person",
+                                     xlab_type       = "long") +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x.top = element_blank())
+```
+
+```{r, eval=FALSE}
+calc_switch_metric(metric_inpt = "qaly") %>% 
+      filter(adh_scen_lab == "max",
+             cohort       == 55) %>% 
+      # group_by(test) %>% 
+      group_by(run) %>% 
+      reframe(min_change = min(diff_metric),
+              max_change = max(diff_metric))
+```
+
+### Combined Costs and QALYs Figure
+
+```{r, fig.height=9, fig.width=8}
+# 2 figures
+# https://github.com/kassambara/ggpubr/issues/151
+ggpubr::ggarrange(switch_qalyg_55_perf, ggplot() + theme_void(), switch_costs_55_perf,
+                  ncol = 1,
+                  heights = c(1, 0.05, 1),
+                  labels = c("A)", "", "B)"),
+                  common.legend = TRUE,
+                  legend = "bottom")
+```
+
+```{r}
+ggsave(filename = "fig_2_switch_scen.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 9,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+# Question 2: Overall Impact of Blood Test Introduction across Subpopulations
+
+## Quality-Adjusted Life Years Gained
+
+### Extract QALY Data
+
+```{r}
+all_qalyg <- compare_cohort_scen_metric("qaly") %>% 
+      permute_uptake_switch() %>% 
+      filter(out_metric == "wt_diff_metric")
+```
+
+### Explore QALYG Ranges
+
+```{r}
+all_qalyg %>% 
+      group_by(run, cohort, adh_scen_lab) %>%
+      reframe(range = paste0("(",  round(min(pop_metric), 3),
+                             ", ", round(max(pop_metric), 3), ")")) %>% 
+      pivot_wider(id_cols     = c(run, cohort),
+                  names_from  = adh_scen_lab,
+                  values_from = range)
+```
+
+### Visualize QALYG
+
+```{r}
+all_qalyg %>% 
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      mutate(pop_metric = pop_metric) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data    = .,
+                                       contour_vec = seq(-0.04, 0.03, by = 0.01),
+                                       break_vec   = seq(-0.02, 0.03, by = 0.01),
+                                       version     = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec   = s$crc_gradient[-(1:2)],
+                                       ar_inpt     = 4 / 7)
+```
+
+```{r}
+ggsave(filename = "fig_3_qalyg_55.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 3,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+## NMB 120
+
+### Extract NMB Data
+
+```{r}
+all_nmb120 <- compare_cohort_scen_metric("nmb_120") %>% 
+      permute_uptake_switch() %>% 
+      filter(out_metric == "wt_diff_metric")
+```
+
+### Explore NMB Ranges
+
+```{r}
+all_nmb120 %>% 
+      group_by(run, cohort, adh_scen_lab) %>%
+      reframe(range = paste0("(",  round(min(pop_metric), 3),
+                             ", ", round(max(pop_metric), 3), ")")) %>% 
+      pivot_wider(id_cols     = c(run, cohort),
+                  names_from  = adh_scen_lab,
+                  values_from = range)
+```
+
+### Visualize NMB
+
+```{r}
+all_nmb120 %>%
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-6e3, 3e3, 1e3),
+                                       lab_accuracy = 1,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient)
+```
+
+```{r}
+ggsave(filename = "fig_4_nmb_55.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 3,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+### Break-Even Lines and Trade-offs
+
+```{r}
+all_nmb120 %>% 
+      filter(fucol_adh == 1) %>% 
+      build_break_even_table() %>% 
+      mutate(Tradeoff = round(Tradeoff, 2)) %>% 
+      unite(Ratio, Tradeoff, Ratio, sep = " ≈ ") %>% 
+      select(!all_of(c("Metric", "Interpretation", "Value")))
+      # readr::write_csv(x = ., file = here::here(s$trgt_path_tbl, "trade_offs.csv"))
+```
+
+## All effects combined
+
+### Extract Ranges
+
+```{r}
+all_ranges_list <- list(
+      switch = full_join(x  = calc_switch_metric(metric_inpt = "costs") %>% 
+                               calc_switch_metric_range(metric_inpt = .,
+                                                        metric_lab  = "Cost",
+                                                        by_test     = TRUE),
+                         y  = calc_switch_metric(metric_inpt = "qaly") %>% 
+                               calc_switch_metric_range(metric_inpt = .,
+                                                        metric_lab  = "QALYG",
+                                                        by_test     = TRUE),
+                         by = join_by(metric, cohort, run, test, adh,
+                                      min_change, max_change)
+      ) %>% 
+            mutate(scen_cat = "Switching only", .before = 1),
+      
+      
+      cohort = map(.x = c("qaly", "costs", "nmb_120"),
+                   .f = function(x) {
+                         compare_cohort_scen_metric(x) %>% 
+                               permute_uptake_switch(interval = 0.5, by_test = FALSE) %>% 
+                               filter(out_metric == "wt_diff_metric") %>% 
+                               mutate(adh = ifelse(test = adh_scen_lab == "max",
+                                                   yes  = "Perfect",
+                                                   no   = "Imperfect")) %>% 
+                               group_by(metric, cohort, run, adh) %>% 
+                               reframe(min_change = min(pop_metric),
+                                       max_change = max(pop_metric)) %>% 
+                               mutate(metric  = recode_values(x = metric,
+                                                              "qaly"    ~ "QALYG",
+                                                              "costs"   ~ "Cost",
+                                                              "nmb_120" ~ "NMB"),
+                                      .before = 1)
+                   }) %>% 
+            list_rbind() %>% 
+            mutate(scen_cat = "Switching &\ninitiation", .before = 1)
+) %>% 
+      map(.x = .,
+          .f = function(df) {
+                df %>% 
+                      pivot_longer(cols = ends_with("_change"),
+                                   names_to = "limit",
+                                   values_to = "change") %>% 
+                      mutate(limit        = str_remove(limit, "_change"),
+                             cohort       = factor(cohort,
+                                                   labels = c("55 YO cohort", "65 YO cohort")),
+                             adh          = factor(adh,
+                                                   levels = c("Perfect", "Imperfect")),
+                             scen_cat     = factor(x = scen_cat,
+                                                   levels = c("Switching only", "Switching &\ninitiation"),
+                                                   labels = c("Switching only\n(prior screening only)", "Switching & initiation\n(full cohort)")),
+                             placeholder  = "placeholder",
+                             scale_change = ifelse(test = metric == "QALYG",
+                                                   yes  = change * 1e5,
+                                                   no   = change))
+          })
+
+all_ranges_list_both <- all_ranges_list %>% 
+      list_rbind() %>% 
+      mutate(test = as.character(test)) %>% 
+      mutate(test = replace_na(test, "")) %>% 
+      mutate(test = forcats::fct_inorder(test))
+
+```
+
+### Visualize
+
+```{r}
+all_ranges_list_both %>% 
+      filter(scen_cat == "Switching only\n(prior screening only)",
+             test == "FIT",
+             cohort == "65 YO cohort",
+             adh == "Imperfect",
+             metric == "QALYG",
+             run == "MISCAN")
+```
+
+```{r}
+bind_rows(neg = create_neg_range(all_ranges_list_both),
+          pos = create_pos_range(all_ranges_list_both), .id = "side") %>%
+  filter(metric == "QALYG", test == "FIT", run == "MISCAN") %>%
+  select(side, scen_cat, col_var, cohort_adh, min, max)
+```
+
+```{r}
+all_ranges_test_viz <- viz_metric_ranges(trgt_grp   = "both") +
+      ggh4x::force_panelsizes(rows = grid::unit(c(1.00, 0.50, 0.75,
+                                                  1.00, 0.50, 0.75,
+                                                  1.00, 1.00, 1.00), "null"),
+                              respect = FALSE) +
+      theme(aspect.ratio = 1 / 5)
+```
+
+### Visualization Post-Processing
+
+```{r}
+# Helper: colored swatch grob
+swatch <- function(fill) {
+      grid::rectGrob(width  = unit(10, "pt"),
+                     height = unit(10, "pt"),
+                     gp     = grid::gpar(fill = fill, col = NA))
+}
+
+# Label grob helper
+lbl <- function(txt,
+                font  = 1,
+                col   = "black", 
+                hjust = 0) {
+      
+      grid::textGrob(txt,
+                     just = c(hjust, 0.5),
+                     gp   = grid::gpar(fontsize   = 9,
+                                       fontface   = font, # if (bold) "bold" else if (italic) "italic" else "plain",
+                                       col        = col,
+                                       fontfamily = "sans"))
+}
+
+# Step 2-----------------------------------------------------------------------#
+
+make_legend_grob <- function() {
+      
+      gt <- gtable::gtable(widths  = unit(c(250, 05, 55, 05, 55, 175), "pt"),
+                           # wider row-label col note col
+                           heights = unit(c(32, 14, 14, 5, 14, 14), "pt"))
+                           # hdr  55-perf  55-imperf  spacer  65-perf  65-imperf
+      
+      # ── Column headers ──
+      gt <- gtable::gtable_add_grob(gt, lbl(txt   = "Unfavorable\noutcome",
+                                            # bold = TRUE,
+                                            font  = 2,
+                                            hjust = 0.5),
+                                    t = 1, l = 3)
+      gt <- gtable::gtable_add_grob(gt, lbl(txt   = "Favorable\noutcome",
+                                            # bold = TRUE,
+                                            font  = 2,
+                                            hjust = 0.5),
+                                    t = 1, l = 5)
+      
+      # ── 55 YO — perfect adherence ──
+      gt <- gtable::gtable_add_grob(gt, lbl(txt   = "55 YO, perfect adherence",
+                                            hjust = 0),
+                                    t = 2, l = 1)
+      gt <- gtable::gtable_add_grob(gt, swatch("#3EB766"), t = 2, l = 5)
+      gt <- gtable::gtable_add_grob(gt, swatch("#DE6E4B"), t = 2, l = 3)
+      # ★ footnote sits on same row, to the right
+      gt <- gtable::gtable_add_grob(gt,
+                                    lbl(txt   = "★ Primary analysis",
+                                        # italic = TRUE,
+                                        font = 1, # 3,
+                                        col = "grey50", hjust = 1),
+                                    t = 2, l = 6)
+      
+      # ── 55 YO — imperfect adherence ──
+      gt <- gtable::gtable_add_grob(gt, lbl("55 YO, imperfect adherence"), t = 3, l = 1)
+      gt <- gtable::gtable_add_grob(gt, swatch("#96D4AA"),                 t = 3, l = 5)
+      gt <- gtable::gtable_add_grob(gt, swatch("#FBCEB1"),                 t = 3, l = 3)
+      
+      # spacer row 4
+      
+      # ── 65 YO — perfect adherence ──
+      gt <- gtable::gtable_add_grob(gt, lbl("65 YO, perfect adherence"),   t = 5, l = 1)
+      gt <- gtable::gtable_add_grob(gt, swatch("#28666E"),                 t = 5, l = 5)
+      gt <- gtable::gtable_add_grob(gt, swatch("#7B4A2D"),                 t = 5, l = 3)
+      
+      # ── 65 YO — imperfect adherence ──
+      gt <- gtable::gtable_add_grob(gt, lbl("65 YO, imperfect adherence"), t = 6, l = 1)
+      gt <- gtable::gtable_add_grob(gt, swatch("#7C9885"),                 t = 6, l = 5)
+      gt <- gtable::gtable_add_grob(gt, swatch("#C4977A"),                 t = 6, l = 3)
+      
+      # White background + border
+      gt <- gtable::gtable_add_grob(gt,
+                                    grid::rectGrob(gp = grid::gpar(fill = "white",
+                                                                   col  = NA)),
+                                    t = 2, l = 1, b = 2, r = 6, z = -Inf)
+      
+      # Remove extra padding around the gtable itself
+      gt <- gtable::gtable_add_padding(gt, unit(c(0, 0, 0, 0), "pt"))
+      
+      gt
+}
+```
+
+```{r}
+# Step 3-----------------------------------------------------------------------#
+
+# ── Step a: build plot grob with tight margins ──────────────────────────────
+p_clean     <- all_ranges_test_viz +
+      theme(plot.margin = margin(t = 1, r = 1, b = -8, l = 1, unit = "pt"))
+
+g_plot      <- ggplotGrob(p_clean)
+legend_grob <- make_legend_grob()  # your existing function
+
+# ── Step b: stack with arrangeGrob using FIXED units only ───────────────────
+# Specify legend height explicitly in inches based on row count.
+final <- gridExtra::arrangeGrob(g_plot,
+                                legend_grob,
+                                ncol    = 1,
+                                heights = unit(c(1, 0.4), c("null", "null")))
+```
+
+```{r}
+graphics.off()  # Start fresh
+
+# Save as .png first
+png(here::here(s$trgt_path_viz, "all_ranges_with_brackets_test_2.png"),
+    width = 8, height = 6.5, units = "in", res = 300)
+grid::grid.draw(final)
+
+# Outer, top bracket
+pBrackets::grid.brackets(x1 = unit(415, 'native'), y1 = unit(780, 'native'),
+                         x2 = unit(415, 'native'), y2 = unit(200, 'native'),
+                         h = 0.02, lwd = 1.5, col = "black")
+# Outer, bottom bracket
+pBrackets::grid.brackets(x1 = unit(415, 'native'), y1 = unit(1200, 'native'),
+                         x2 = unit(415, 'native'), y2 = unit(850, 'native'),
+                         h = 0.02, lwd = 1.5, col = "black")
+# Inner, top bracket
+pBrackets::grid.brackets(x1 = unit(595, 'native'), y1 = unit(460, 'native'),
+                         x2 = unit(595, 'native'), y2 = unit(195, 'native'),
+                         h = 0.02, lwd = 1.5, col = "black")
+# Inner, bottom bracket
+pBrackets::grid.brackets(x1 = unit(595, 'native'), y1 = unit(785, 'native'),
+                         x2 = unit(595, 'native'), y2 = unit(520, 'native'),
+                         h = 0.02, lwd = 1.5, col = "black")
+dev.off()
+```
+

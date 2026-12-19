@@ -1,0 +1,99 @@
+---
+title: "MISCAN DAP"
+author: "Mohamed Albirair"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Prep Data and Functions
+
+```{r}
+#-------------------------------------------if not done already (with CRC-SPIN)#
+# Load packages and functions
+# source(here::here("R", "library.R"))
+```
+
+# Update the AGA template fields and values for readability
+
+```{r}
+if (!exists("inp")) {
+      inp <- process_scen_spec(path = paste0(s$home_dir, s$tables_path))
+}
+```
+
+```{r}
+template <- readxl::read_xlsx("../../data/AGA_outputTemplate_DisseminationOfBloodTests.xlsx",
+                              sheet = "scenarios",
+                              range = "A1:H230") %>% 
+      
+      # Rename columns
+      magrittr::set_colnames(c("scen_id", "scen_lab", "cohort", "p_test",
+                               "p_adh", "fucol_adh", "f_test", "f_adh")) %>% 
+      
+      # Remove spaces from all string values...
+      mutate(across(where(is.character), ~ gsub("[ ,]", "-", .)),
+             
+             # Relabel scenarios
+             scen_lab = case_when(scen_lab == "no-change" &
+                                        p_test == "none"                   ~ "no-screening",
+                                  scen_lab == "no-change" &
+                                        p_test != "none"                   ~ "stay-the-course",
+                                  scen_lab == "drop-out-of-screening"      ~ "discontinue-screening",
+                                  scen_lab == "switch-from-FIT-to-mt-sDNA" ~ "FIT-to-mtsDNA",
+                                  scen_lab == "new-uptake-of-blood-test"   ~ "blood-test-new-uptake",
+                                  scen_lab == "switch-to-blood-test"       ~ "blood-test-switch",
+                                  scen_lab == "increase-to-80%-adherence"  ~ "FightCRC"),
+             
+             # Rename mt-sDNA to mtsDNA
+             across(contains("_test"), ~ replace(., . == "mt-sDNA", "mtsDNA"))) %>% 
+      # distinct(scen_id)
+      
+      # Relabel scenario IDs
+      rename(old_scen_id = scen_id) %>% 
+      full_join(inp$scenarios %>% select(all_of(setdiff(s$scen_def_param, "scen_ctg"))),
+                .,
+                by = join_by(scen_lab, cohort, p_test, p_adh, f_test, f_adh, fucol_adh)) %>% 
+      
+      # Incorporate weights
+      mutate(weight = case_when(
+            # 55 YO cohort
+            cohort == 55 & p_test == "none"        ~ 0.30,
+            cohort == 55 & p_test == "FIT"         ~ 0.14,
+            cohort == 55 & p_test == "mtsDNA"      ~ 0.07,
+            cohort == 55 & p_test == "colonoscopy" ~ 0.49,
+            
+            # 65 YO cohort
+            cohort == 65 & p_test == "none"        ~ 0.30,
+            cohort == 65 & p_test == "FIT"         ~ 0.21,
+            #--------------------------No mtsDNA among 65#
+            cohort == 65 & p_test == "colonoscopy" ~ 0.49
+      ))
+```
+
+# Link MISCAN runs output to AGA template
+
+```{r}
+miscan <- read.csv(here::here(s$teams_loc, "MISCAN/20241030_MISCAN_results_AGA_DisseminationOfBloodTests.csv")) %>% 
+      # names()
+      rename_all(tolower) %>% 
+      rename(old_scen_id = scenario) %>% 
+      right_join(template, ., by = join_by(old_scen_id)) %>% 
+      
+      mutate(across(contains("_adh"), ~ . / 100)) %>% 
+      as.data.frame() %>% 
+      
+      # Subset to target scenarios
+      subset_scen(.) %>% 
+      
+      group_by(across(all_of(setdiff(s$scen_def_param, "cohort")))) %>% # exclude "cohort"
+      mutate(tot_elig = case_when(cohort == 55 ~ n_alive_nocrc[age == 55],
+                                  cohort == 65 ~ n_alive_nocrc[age == 65])) %>% 
+      ungroup() %>% 
+      
+      # Correct column names according to the AGA template
+      process_miscan_output(.)
+```

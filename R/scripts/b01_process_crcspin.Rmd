@@ -1,0 +1,98 @@
+---
+title: "CRCSPIN DAP"
+author: "Mohamed Albirair"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Prep Data and Functions
+
+```{r}
+# Load packages and functions
+source(here::here("R", "library.R"))
+```
+
+### Read CRCSPIN Runs and Screening Design
+
+```{r}
+# Locate all CRC-SPIN runs output
+crcspin_runs_loc <- list.files(path       = here::here(s$teams_loc, "results"),
+                               pattern    = ".csv$",
+                               full.names = TRUE,
+                               # https://stackoverflow.com/questions/32129687/list-files-all-files-in-directory-and-subdirectories
+                               recursive  = TRUE)
+
+# Read all CRC-SPIN runs output files
+crcspin_runs <- map_df(.x = crcspin_runs_loc,
+                       .f = ~ read.csv(.x) %>% 
+                             # Read each file in the directory and label the cohort
+                             # according to the sub-directory name
+                             mutate(cohort  = as.numeric(str_extract(.x, "(?<=cohort_)\\d+")),
+                                    # Define year
+                                    year    = case_when(cohort == 55 ~ age + 1970,
+                                                        cohort == 65 ~ age + 1960),
+                                    .before = age)) %>% 
+      # Process total tests by modality and match column names to the AGA template
+      process_crcspin_output(.)
+
+# Read experimental design data:
+# (this is the source of scen_id and other scen info, each scecn sim is split into 2 blocks)
+exp_scr_design <- full_join(
+      x  = read.csv(here::here(s$teams_loc, s$crcspin_scrndsgn_55yo)),
+      y  = read.csv(here::here(s$teams_loc, s$crcspin_scrndsgn_65yo)),
+      by = join_by(X, grid.id, lhs.id, nh_design.id,
+                   block.id, param.id, model.id, all.posteriors.id,
+                   scen_id, scen_lab, cohort,
+                   p_test, p_sens, p_intrvl, p_adh, p_start_age, p_stop_age,
+                   p_s_1_5mm, p_s_6_9mm, p_s_10_mm, p_crc, p_specificity,
+                   f_test, f_sens, f_intrvl, f_adh, f_start_age, f_stop_age,
+                   f_s_1_5mm, f_s_6_9mm, f_s_10_mm, f_crc, f_specificity,
+                   fucol_adh, col_sens_id, screening.exp.id)
+) %>%
+      mutate(across(scen_lab, ~ ifelse(. == "discontinue-FIT", "discontinue-screening", .))) %>%
+      select(all_of(setdiff(s$scen_def_param, "scen_ctg")),
+             block_id = block.id, screening_exp_id = screening.exp.id)
+
+# Combine and process all data--Connect outputs with experimental design parameters
+crcspin_data <- full_join(x  = exp_scr_design,
+                          y  = crcspin_runs,
+                          by = join_by(cohort, block_id, screening_exp_id)) %>% 
+      
+      # Subset to target scenarios
+      subset_scen(.) %>% 
+      
+      # Sum values across blocks
+      group_by(across(all_of(setdiff(s$scen_def_param, "cohort")))) %>% # exclude "cohort"
+      mutate(tot_elig = case_when(
+            # In both cohorts, = total n_alive_nocrc in 2025
+            cohort == 55 ~ n_alive_nocrc[age == 55 & block_id == 1] +
+                              n_alive_nocrc[age == 55 & block_id == 2],
+            cohort == 65 ~ n_alive_nocrc[age == 65 & block_id == 1] +
+                              n_alive_nocrc[age == 65 & block_id == 2]
+            )) %>%
+      ungroup() %>%
+      
+      group_by(across(all_of(s$scen_def_param)), age, year, tot_elig) %>% # tot_elig, is already summed!
+      summarise(across(n_alive:last_col(), sum),
+                .groups = "drop") %>% 
+      
+      # Incorporate weights
+      mutate(weight = case_when(
+            # 55 YO cohort
+            cohort == 55 & p_test == "none"        ~ 0.30,
+            cohort == 55 & p_test == "FIT"         ~ 0.14,
+            cohort == 55 & p_test == "mtsDNA"      ~ 0.07,
+            cohort == 55 & p_test == "colonoscopy" ~ 0.49,
+            
+            # 65 YO cohort
+            cohort == 65 & p_test == "none"        ~ 0.30,
+            cohort == 65 & p_test == "FIT"         ~ 0.21,
+            #------------------------No mt-sDNA among 65#
+            cohort == 65 & p_test == "colonoscopy" ~ 0.49
+            )) %>%
+      relocate(weight, .after = fucol_adh)
+```

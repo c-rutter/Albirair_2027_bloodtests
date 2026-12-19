@@ -1,0 +1,93 @@
+---
+title: "Processes Cost-Effectiveness Analysis (CEA) Outcomes"
+author: "Mohamed Albirair"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+```
+
+# Update Blood Test Costs
+
+```{r}
+if (!exists("inp")) {
+      inp <- process_scen_spec(path = paste0(s$home_dir, s$tables_path))
+}
+```
+
+# Process CRC-CEA functions
+
+```{r}
+# Extract unique IDs
+cea_uniqid <- list(crcspin = crcspin_data %>% 
+                         mutate(run = "CRC-SPIN", .before = 1) %>% 
+                         select(run, all_of(s$scen_def_param), weight, tot_elig) %>% 
+                         unique(),
+                   miscan  = miscan %>% 
+                         mutate(run = "MISCAN", .before = 1) %>% 
+                         select(run, all_of(s$scen_def_param), weight, tot_elig) %>% 
+                         unique())
+
+# Process CEA outcomes
+cea_output <- map(.x = list(crcspin = crcspin_data %>% filter(year >= 2025),
+                            miscan  = miscan %>% filter(year >= 2025)),
+                            # Q: Why do we start calculating only from 2025?),
+                  .f = ~ process_cea_outcomes_comp(
+                        raw_results             = .x,
+                        cea_weights             = inp$cea_weights,
+                        discount_rates          = inp$cea_discount_rates,
+                        year_discounting_starts = 2025
+                  )) %>% 
+      imap(.f = function(df, name) {
+            df %>% mutate(run = case_when(name == "crcspin" ~ "CRC-SPIN",
+                                          name == "miscan"  ~ "MISCAN"),
+                          .before = 1)
+      })
+
+# Create target study outcomes
+cea_output_prcs <- map2(.x = list(crcspin = cea_uniqid$crcspin,
+                               miscan  = cea_uniqid$miscan),
+                     .y = list(crcspin = cea_output$crcspin,
+                               miscan  = cea_output$miscan),
+                     .f = ~ full_join(x  = .x,
+                                      y  = .y,
+                                      by = join_by(run, scen_id))) %>% 
+      map(.x = .,
+          .f = function(df) {
+                df %>% 
+                      # Convert all outputs to be per person
+                      mutate(across(.cols = costs:last_col(),
+                                    .fns  = ~ . / tot_elig)) %>% 
+                      
+                      # Calculate other econ outputs
+                      mutate(nmb_100   = qaly * 1.0e5 - costs,
+                             nmb_120   = qaly * 1.2e5 - costs,
+                             nmb_150   = qaly * 1.5e5 - costs) %>% 
+                      
+                      pivot_longer(cols      = costs:last_col(),
+                                   names_to  = "metric",
+                                   values_to = "value")    
+          })
+
+# Convert outputs df into a list split by outcome, for easier downstream processing
+cea_out_list <- cea_output_prcs %>% 
+      map(.x = .,
+          .f = function(df) {
+                df %>% 
+                      filter(metric %in% c("costs", "ly", "qaly",
+                                           "nmb_120", "nmb_100", "nmb_150",
+                                           "colonoscopies", "n_compl",
+                                           "n_crc_cases", "n_crc_dth")) %>% 
+                      split(.$metric)
+          })
+      
+```
+
+```{r}
+save(crcspin_data, miscan, cea_output_prcs, cea_out_list,
+     file = "../outputs/aga3_runs.RData")
+```
+
+

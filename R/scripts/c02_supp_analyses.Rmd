@@ -1,0 +1,914 @@
+---
+title: 'AGA Paper 3: Supplementary Analyses'
+author: "Mohamed Albirair"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+# Prep
+
+```{r}
+# Load packages and functions-----------------------------if not loaded already!
+# source(here::here("R", "library.R"))
+```
+
+```{r}
+# Load simulation data
+# load("../outputs/aga3_runs.RData")
+```
+
+# All Simulation Scenarios
+
+```{r}
+cea_output_prcs$crcspin %>%
+# crcspin_data %>% 
+      select(all_of(s$scen_def_param), scen_ctg) %>% 
+      unique() %>% 
+      arrange(match(scen_ctg, c("perf_55", "imperf_55", "perf_65", "imperf_65")),
+              cohort,
+              match(p_test, c("none", "FIT", "mt-sDNA", "colonoscopy", "blood")),
+              desc(p_adh),
+              match(f_test, c("none", "FIT", "mt-sDNA", "colonoscopy", "blood")),
+              desc(f_adh)) %>% 
+      mutate(across(.cols = c(p_adh, f_adh, fucol_adh),
+                    .fns  = ~ scales::label_percent(accuracy = 1)(.)),
+             p_adh = ifelse(p_test == "none", "N/A", p_adh),
+             fucol_adh = ifelse(f_test == "none", NA, fucol_adh),
+             across(.cols = c(p_test, f_test),
+                    .fns  = ~ replace_values(.,
+                                             "mtsDNA"      ~ "mt-sDNA",
+                                             "colonoscopy" ~ "Colonoscopy"))) %>% 
+      # view()
+      write.csv(x = .,
+                file = here::here(s$trgt_path_tbl, "selected_scen.csv"),
+                row.names = FALSE)
+```
+
+# Additional Outputs
+
+## Switching Only
+
+### QALYG
+
+```{r}
+qaly_x_val <- 0.008
+
+switch_qalyg_55_imperf_col_perf <- viz_switch(
+      metric_inpt     = "qaly",
+      cohort_inpt     = 55,
+      adh_inpt        = "min",
+      fucol_inpt      = 1,
+      threshold       = 0.012,
+      text_x_ltt      = -qaly_x_val,
+      text_x_gtt      = +qaly_x_val,
+      text_acc_inpt   = 1e-3,
+      text_scale_inpt = 1,
+      xlab_metric     = "Incremental effectiveness (QALYG)",
+      xlab_scale      = "\nper person",
+      xlab_type       = "short",
+      limits_vec      = c(0, -0.04),
+      aspect_ratio    = 1 / 5) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x.bottom = element_blank(),
+                      axis.text.x.bottom  = element_blank(),
+                      axis.title.x.bottom = element_blank())
+
+switch_qalyg_55_imperf_col_imperf <- viz_switch(
+      metric_inpt     = "qaly",
+      cohort_inpt     = 55,
+      adh_inpt        = "min",
+      fucol_inpt      = 0.5,
+      threshold       = 0.012,
+      text_x_ltt      = -qaly_x_val,
+      text_x_gtt      = +qaly_x_val,
+      text_acc_inpt   = 1e-3,
+      text_scale_inpt = 1,
+      xlab_metric     = "Incremental effectiveness (QALYG)",
+      xlab_scale      = "\nper person",
+      xlab_type       = "short",
+      limits_vec      = c(0, -0.04),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x = element_blank(),
+                      axis.text.x  = element_blank(),
+                      axis.title.x = element_blank(),
+                      axis.line.x.top = element_blank())
+
+switch_qalyg_65_perf   <- viz_switch(
+      metric_inpt     = "qaly",
+      cohort_inpt     = 65,
+      adh_inpt        = "max",
+      threshold       = 0.012,
+      text_x_ltt      = -qaly_x_val,
+      text_x_gtt      = +qaly_x_val,
+      text_acc_inpt   = 1e-3,
+      text_scale_inpt = 1,
+      # xlab_metric     = "effectiveness (QALYG)",
+      # xlab_scale      = "\nper 1,000 persons",
+      xlab_type       = "none",
+      limits_vec      = c(0, -0.04),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x = element_blank(),
+                      axis.text.x  = element_blank(),
+                      axis.title.x = element_blank(),
+                      axis.line.x.top = element_blank())
+
+switch_qalyg_65_imperf_col_perf <- viz_switch(
+      metric_inpt     = "qaly",
+      cohort_inpt     = 65,
+      adh_inpt        = "min",
+      fucol_inpt      = 1,
+      threshold       = 0.012,
+      text_x_ltt      = -qaly_x_val,
+      text_x_gtt      = +qaly_x_val,
+      text_acc_inpt   = 1e-3,
+      text_scale_inpt = 1,
+      xlab_metric     = "Incremental effectiveness (QALYG)",
+      xlab_scale      = "\nper person",
+      xlab_type       = "short",
+      limits_vec      = c(0, -0.04),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x = element_blank(),
+                      axis.text.x  = element_blank(),
+                      axis.title.x = element_blank(),
+                      axis.line.x.top = element_blank())
+
+switch_qalyg_65_imperf_col_imperf <- viz_switch(
+      metric_inpt     = "qaly",
+      cohort_inpt     = 65,
+      adh_inpt        = "min",
+      fucol_inpt      = 0.5,
+      threshold       = 0.008,
+      text_x_ltt      = -qaly_x_val,
+      text_x_gtt      = +qaly_x_val,
+      text_acc_inpt   = 1e-3,
+      text_scale_inpt = 1,
+      xlab_metric     = "Incremental effectiveness (QALYG)",
+      xlab_scale      = "\nper person",
+      xlab_type       = "short",
+      limits_vec      = c(0, -0.04),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x.top = element_blank(),
+                      axis.text.x.top  = element_blank(),
+                      # axis.line.x.top  = element_blank(),
+                      axis.title.x.top = element_blank(),
+                      axis.line.x.top  = element_blank())
+```
+
+### Costs
+
+```{r}
+cost_x_val <- 800
+
+switch_costs_55_imperf_col_perf <- viz_switch(
+      metric_inpt     = "costs",
+      cohort_inpt     = 55,
+      adh_inpt        = "min",
+      fucol_inpt      = 1,
+      threshold       = 1e3,
+      text_x_ltt      = +cost_x_val,
+      text_x_gtt      = -cost_x_val,
+      text_acc_inpt   = 1,
+      text_scale_inpt = 1,
+      xlab_metric     = "\nIncremental cost (\u0394USD)",
+      xlab_scale      = "per person",
+      xlab_type       = "short",
+      limits_vec      = c(0, 4e3),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x.bottom = element_blank(),
+                      axis.text.x.bottom  = element_blank(),
+                      axis.title.x.bottom = element_blank())
+
+switch_costs_55_imperf_col_imperf <- viz_switch(
+      metric_inpt     = "costs",
+      cohort_inpt     = 55,
+      adh_inpt        = "min",
+      fucol_inpt      = 0.5,
+      threshold       = 1e3,
+      text_x_ltt      = +cost_x_val,
+      text_x_gtt      = -cost_x_val,
+      text_acc_inpt   = 1,
+      text_scale_inpt = 1,
+      xlab_metric     = "\nIncremental cost (\u0394USD)",
+      xlab_scale      = "per person",
+      xlab_type       = "short",
+      limits_vec      = c(0, 4e3),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x = element_blank(),
+                      axis.text.x  = element_blank(),
+                      axis.title.x = element_blank(),
+                      axis.line.x.top = element_blank())
+
+switch_costs_65_perf   <- viz_switch(
+      metric_inpt     = "costs",
+      cohort_inpt     = 65,
+      adh_inpt        = "max",
+      threshold       = 1e3,
+      text_x_ltt      = +cost_x_val,
+      text_x_gtt      = -cost_x_val,
+      text_acc_inpt   = 1,
+      text_scale_inpt = 1,
+      # xlab_metric     = "Incremental cost (USD)",
+      # xlab_scale      = "per person\n",
+      xlab_type       = "none",
+      limits_vec      = c(0, 4e3),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x = element_blank(),
+                      axis.text.x  = element_blank(),
+                      axis.title.x = element_blank(),
+                      axis.line.x.top = element_blank())
+
+switch_costs_65_imperf_col_perf <- viz_switch(
+      metric_inpt     = "costs",
+      cohort_inpt     = 65,
+      adh_inpt        = "min",
+      fucol_inpt      = 1,
+      threshold       = 1e3,
+      text_x_ltt      = +cost_x_val,
+      text_x_gtt      = -cost_x_val,
+      text_acc_inpt   = 1,
+      text_scale_inpt = 1,
+      xlab_metric     = "Incremental cost (\u0394USD)",
+      xlab_scale      = "per person\n",
+      xlab_type       = "short",
+      limits_vec      = c(0, 4e3),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x = element_blank(),
+                      axis.text.x  = element_blank(),
+                      axis.title.x = element_blank(),
+                      axis.line.x.top = element_blank())
+
+switch_costs_65_imperf_col_imperf <- viz_switch(
+      metric_inpt     = "costs",
+      cohort_inpt     = 65,
+      adh_inpt        = "min",
+      fucol_inpt      = 0.5,
+      threshold       = 1e3,
+      text_x_ltt      = +cost_x_val,
+      text_x_gtt      = -cost_x_val,
+      text_acc_inpt   = 1,
+      text_scale_inpt = 1,
+      xlab_metric     = "Incremental cost (\u0394USD)",
+      xlab_scale      = "per person\n",
+      xlab_type       = "short",
+      limits_vec      = c(0, 4e3),
+      aspect_ratio    = 1 / 5
+) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.ticks.x.top = element_blank(),
+                      axis.text.x.top  = element_blank(),
+                      axis.title.x.top = element_blank(),
+                      axis.line.x.top  = element_blank())
+```
+
+### Combined
+
+```{r, fig.width=10, fig.height=12}
+design_layout <- "
+A#B
+C#D
+E#F
+G#H
+I#J"
+
+# (switch_qalyg_55_imperf / switch_qalyg_65_perf / switch_qalyg_65_imperf) |
+#       (switch_costs_55_imperf / switch_costs_65_perf / switch_costs_65_imperf) + 
+switch_qalyg_55_imperf_col_perf + switch_costs_55_imperf_col_perf +
+      switch_qalyg_55_imperf_col_imperf + switch_costs_55_imperf_col_imperf +
+      switch_qalyg_65_perf + switch_costs_65_perf + 
+      switch_qalyg_65_imperf_col_perf +  switch_costs_65_imperf_col_perf +
+      switch_qalyg_65_imperf_col_imperf +  switch_costs_65_imperf_col_imperf +
+      patchwork::plot_layout(ncol   = 3,
+                             guides = "collect",
+                             design = design_layout,
+                             widths = c(1, 0.1, 1)) +
+      patchwork::plot_annotation(tag_levels = "A", tag_suffix = ")") &
+      # patchwork::plot_annotation(tag_levels = list(c("a) 55 YO cohort, imperfect adherence", "a) 65 YO cohort, perfect adherence", "a) 65 YO cohort, imperfect adherence"))) &
+      theme(legend.position = 'bottom')
+```
+
+```{r}
+ggsave(filename = "fig_s1_qaly_cost_2.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 9,
+       height   = 12,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+--------------------------------------------------------------------------------
+
+## Full Cohort: Switchers + Initiators
+
+### Life Years Gained
+
+```{r}
+all_lyg <- compare_cohort_scen_metric("ly") %>% 
+      permute_uptake_switch() %>% 
+      filter(out_metric == "wt_diff_metric")
+```
+
+```{r}
+all_lyg %>% 
+      group_by(run, cohort, adh_scen_lab) %>%
+      reframe(range = paste0("(",  round(min(pop_metric), 3),
+                             ", ", round(max(pop_metric), 3), ")")) %>% 
+      pivot_wider(id_cols     = c(run, cohort),
+                  names_from  = adh_scen_lab,
+                  values_from = range)
+```
+
+```{r}
+## 55 YO, Perfect Adherence
+perf_55_lyg <- all_lyg %>% 
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      mutate(pop_metric = pop_metric) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data    = .,
+                                       contour_vec = seq(-0.06, 0.06, 0.015),
+                                       break_vec   = seq(-0.06, 0.06, 0.015),
+                                       version     = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec   = s$crc_gradient[-(1:2)],
+                                       ar_inpt     = 3 / 7) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 55 YO, Imperfect Adherence
+imperf_55_lyg <- all_lyg %>%
+      filter(cohort == 55,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.01, 0.05, 0.01),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec    = s$crc_gradient[-(1:5)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+      # theme(plot.margin = margin(t = -1, r = 0, b = -1, l = 0, unit = "line"))
+
+## 65 YO, Perfect Adherence
+perf_65_lyg <- all_lyg %>%
+      filter(cohort == 65,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.02, 0.04, by = 0.01),
+                                       break_vec    = seq(-0.01, 0.03, by = 0.01),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec    = s$crc_gradient[-(1:4)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 65 YO, Imperfect Adherence
+imperf_65_lyg <- all_lyg %>%
+      filter(cohort == 65,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.02, 0.03, by = 0.01),
+                                       # break_vec    = seq(-0.01, 0.02, by = 0.01),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec    = s$crc_gradient[-(1:4)])
+```
+
+```{r, fig.height=10, fig.width=8}
+(perf_55_lyg + imperf_55_lyg + perf_65_lyg + imperf_65_lyg) +
+      patchwork::plot_layout(ncol   = 1,
+                             guides = "collect",
+                             heights = rep(x = 1, times = 4)) +
+      patchwork::plot_annotation(tag_levels = "a", tag_suffix = ")") &
+      theme(legend.position = 'none')
+```
+
+```{r}
+ggsave(filename = "fig_s2_ly.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 10,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+--------------------------------------------------------------------------------
+
+### Life Years Gained (Specific Modalities)
+
+```{r}
+all_lyg_no_col <- compare_cohort_scen_metric("ly") %>% 
+      permute_uptake_switch(switch_mult = c(colonoscopy = 0), by_test = TRUE) %>% 
+      filter(out_metric == "wt_diff_metric")
+```
+
+```{r}
+all_lyg_no_col %>% 
+      filter(test == "FIT",
+             p_uptake %in% c(0, 1))
+```
+
+```{r}
+all_lyg_no_col %>% 
+      filter(test %in% c("none", "FIT")) %>% 
+      group_by(run, cohort, adh_scen_lab) %>%
+      reframe(range = paste0("(",  round(min(pop_metric), 3),
+                             ", ", round(max(pop_metric), 3), ")")) %>% 
+      pivot_wider(id_cols     = c(run, cohort),
+                  names_from  = adh_scen_lab,
+                  values_from = range)
+```
+
+```{r}
+all_lyg_no_col %>% 
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      filter(test %in% c("none", "FIT")) %>%
+      # select(!c(adh_scen_lab, test)) %>% 
+      # mutate(pop_metric = pop_metric) %>% 
+      group_by(metric, cohort, run, p_uptake, p_switch) %>% 
+      reframe(pop_metric = sum(pop_metric)) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data    = .,
+                                       contour_vec = seq(-0.008, 0.06, by =  0.008),
+                                       # break_vec   = seq(-0.008, 0.04, by =  0.008),
+                                       version     = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec   = s$crc_gradient[-(1:5)],
+                                       ar_inpt     = 4 / 7)
+```
+
+--------------------------------------------------------------------------------
+
+### QALYG
+
+```{r}
+## 55 YO, Imperfect Adherence
+imperf_55_qalyg <- all_qalyg %>%
+      filter(cohort == 55,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.01, 0.025, by = 0.005),
+                                       break_vec    = seq(0.000, 0.02, by = 0.005),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec    = s$crc_gradient[-(1:4)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+      # theme(plot.margin = margin(t = -1, r = 0, b = -1, l = 0, unit = "line"))
+
+## 65 YO, Perfect Adherence
+perf_65_qalyg <- all_qalyg %>%
+      filter(cohort == 65,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.015, 0.025, by = 0.005),
+                                       break_vec    = seq(-0.005, 0.015, by = 0.005),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec    = s$crc_gradient[-(1:3)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 65 YO, Imperfect Adherence
+imperf_65_qalyg <- all_qalyg %>%
+      filter(cohort == 65,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.015, 0.025, by = 0.005),
+                                       break_vec    = seq(-0.010, 0.015, by = 0.005),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1e-3,
+                                       color_vec    = s$crc_gradient[-(1:3)])
+```
+
+```{r, fig.height=8, fig.width=8}
+(imperf_55_qalyg + perf_65_qalyg + imperf_65_qalyg) +
+      patchwork::plot_layout(ncol    = 1,
+                             guides  = "collect",
+                             heights = rep(x = 1, times = 3)) +
+      patchwork::plot_annotation(tag_levels = "a", tag_suffix = ")") &
+      theme(legend.position = 'none')
+```
+
+```{r}
+ggsave(filename = "fig_s3_qaly.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 8,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+### Costs
+
+```{r}
+all_costs <- compare_cohort_scen_metric("cost") %>% 
+      permute_uptake_switch() %>% 
+      filter(out_metric == "wt_diff_metric")
+```
+
+```{r}
+## 55 YO, Perfect Adherence
+perf_55_costs <- all_costs %>% 
+      filter(cohort       == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(0, 4e3, by = 500),
+                                       break_vec    = seq(0, 3e3, by = 500),
+                                       lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[-(1:6)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 55 YO, Imperfect Adherence
+imperf_55_costs <- all_costs %>%
+      filter(cohort == 55,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(0, 2e3, by = 500),
+                                       break_vec    = seq(0, 2e3, by = 500),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1,
+                                       color_vec    = s$crc_gradient[-(1:6)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+      # theme(plot.margin = margin(t = -1, r = 0, b = -1, l = 0, unit = "line"))
+
+## 65 YO, Perfect Adherence
+perf_65_costs <- all_costs %>%
+      filter(cohort == 65,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(0, 3e3, by = 500),
+                                       break_vec    = seq(0, 2e3, by = 500),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1,
+                                       color_vec    = s$crc_gradient[-(1:6)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 65 YO, Imperfect Adherence
+imperf_65_costs <- all_costs %>%
+      filter(cohort == 65,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(0, 3e3, by = 500),
+                                       break_vec    = seq(0, 2e3, by = 500),
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       lab_accuracy = 1,
+                                       color_vec    = s$crc_gradient[-(1:6)])
+```
+
+```{r, fig.height=10, fig.width=8}
+perf_55_costs + imperf_55_costs + perf_65_costs + imperf_65_costs +
+      patchwork::plot_layout(ncol   = 1,
+                             guides = "collect",
+                             heights = rep(x = 1, times = 4)) +
+      patchwork::plot_annotation(tag_levels = "a", tag_suffix = ")") &
+      theme(legend.position = 'none')
+```
+
+```{r}
+ggsave(filename = "fig_s4_cost.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 10,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+### NMB
+
+```{r}
+## 55 YO, Imperfect Adherence
+imperf_55_nmb120 <- all_nmb120 %>%
+      filter(cohort == 55,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-15e2, 15e2, 500),
+                                       break_vec    = seq(-15e2, 10e2, 500),
+                                       lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[-(1:3)]) +
+      # theme(plot.margin = margin(t = 0, r = 0, b = 0, l = 0, unit = "mm")) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 65 YO, Perfect Adherence
+perf_65_nmb120 <- all_nmb120 %>%
+      filter(cohort == 65,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-25e2, 15e3, 500),
+                                       break_vec    = seq(-20e2, 10e2, 500),
+                                       lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[-(1:1)]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
+
+## 65 YO, Imperfect Adherence
+imperf_65_nmb120 <- all_nmb120 %>%
+      filter(cohort == 65,
+             adh_scen_lab == "min") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-3e3, 15e3, 500),
+                                       break_vec    = seq(-20e2, 500, 500),
+                                       lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient)
+```
+
+```{r, fig.height=8, fig.width=8}
+(imperf_55_nmb120 + perf_65_nmb120 + imperf_65_nmb120) +
+      patchwork::plot_layout(ncol    = 1,
+                             guides  = "collect",
+                             heights = rep(x = 1, times = 3)) +
+      patchwork::plot_annotation(tag_levels = "a", tag_suffix = ")") &
+      theme(legend.position = 'none')
+```
+
+```{r}
+ggsave(filename = "fig_s5_nmb.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 8,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+#### NMB by Modality
+
+```{r}
+all_nmb120_test <- compare_cohort_scen_metric("nmb_120") %>% 
+      permute_uptake_switch(by_test = TRUE) %>% 
+      filter(out_metric == "wt_diff_metric")
+```
+
+```{r}
+# FIT only
+nmb_fit <- all_nmb120_test %>%
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      filter(test %in% c("none", "FIT")) %>% 
+      group_by(metric, cohort, run, p_uptake, p_switch) %>% 
+      reframe(pop_metric = sum(pop_metric)) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-15e2, 2e3, 500),
+                                       lab_accuracy = 1,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[4:12])
+
+# mt-sDNA
+nmb_mtsdna <- all_nmb120_test %>%
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      filter(test %in% c("none", "mtsDNA")) %>% 
+      group_by(metric, cohort, run, p_uptake, p_switch) %>% 
+      reframe(pop_metric = sum(pop_metric)) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-15e2, 2e3, 5e2),
+                                       lab_accuracy = 1,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[4:12])
+
+# Col only
+nmb_col <- all_nmb120_test %>%
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      filter(test %in% c("none", "colonoscopy")) %>% 
+      group_by(metric, cohort, run, p_uptake, p_switch) %>% 
+      reframe(pop_metric = sum(pop_metric)) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-5e3, 2e3, 1e3),
+                                       lab_accuracy = 1,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[2:12])
+```
+
+```{r, fig.height=8, fig.width=8}
+(nmb_fit + nmb_mtsdna + nmb_col) +
+      patchwork::plot_layout(ncol   = 1,
+                             guides = "collect",
+                             heights = rep(x = 1, times = 3)) +
+      # patchwork::plot_annotation(tag_levels = "a", tag_suffix = ")") &
+      patchwork::plot_annotation(tag_levels = list(c("FIT", "mt-sDNA", "Colonocsopy"))) &
+      theme(legend.position = 'none')
+```
+
+```{r}
+ggsave(filename = "fig_s5_nmb_test.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 8,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+
+#### Different WTP Values
+
+##### WTP 100
+
+```{r}
+all_nmb100 <- process_metric_list("nmb_100")
+```
+
+```{r}
+all_nmb100 %>%
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-6e3, 3e3, 1e3),
+                                       lab_accuracy = 1,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient)
+```
+
+### WTP 150
+
+```{r}
+all_nmb150 <- process_metric_list("nmb_150")
+```
+
+```{r}
+all_nmb150 %>%
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-7e3, 3e3, 1e3),
+                                       lab_accuracy = 1,
+                                       version      = "weighted",
+                                       color_vec    = c("#8C2E1A", s$crc_gradient))
+```
+
+### Trade-Offs
+
+```{r}
+# all_lyg <- compare_cohort_scen_metric("ly") %>% 
+#       permute_uptake_switch() %>% 
+#       filter(out_metric == "wt_diff_metric")
+```
+
+```{r}
+map(.x = list(all_lyg %>% filter(fucol_adh == 1),
+              all_qalyg %>% filter(fucol_adh == 1),
+              all_nmb120 %>% filter(fucol_adh == 1)),
+    .f = function(x) {
+          x %>% build_break_even_table() %>% 
+                mutate(Tradeoff = round(Tradeoff, 2)) %>% 
+                unite(ratio, Tradeoff, Ratio, sep = " ≈ ")
+    }) %>% 
+      list_rbind() %>% 
+      readr::write_csv(x = ., file = here::here(s$trgt_path_tbl, "trade_offs.csv"))
+```
+
+### Table: All Ranges
+
+```{r}
+map(.x = list(all_lyg, all_qalyg, all_costs, all_nmb120),
+    .f = function(x) {
+          x %>% 
+                group_by(metric, cohort, run, adh_scen_lab) %>% 
+                reframe(min_val = min(pop_metric),
+                        max_val = max(pop_metric)) %>% 
+                mutate(across(.cols = ends_with("_val"),
+                              .fns  = ~ ifelse(test = metric %in% c("costs", "nmb_120"),
+                                               scales::label_dollar(accuracy = 1)(.),
+                                               scales::label_comma(accuracy = 0.001)(.)))) %>% 
+                mutate(range = paste0("(",  min_val, ", ", max_val, ")"),
+                       .keep = "unused") %>% 
+                pivot_wider(id_cols     = c(metric, cohort, run),
+                            names_from  = adh_scen_lab,
+                            values_from = range)
+    }) %>% 
+      list_rbind() %>% 
+      write.csv(x = ., file = here::here(s$trgt_path_viz, "..", "Tables", "all_ranges.csv"),
+                row.names = FALSE)
+```
+
+--------------------------------------------------------------------------------
+
+### LYG for Comparison with Meester et al (Supplementary)
+
+```{r}
+meester_param <- compare_cohort_scen_metric("ly") %>% 
+      mutate(modality = str_split_i(trgt_scen, "/", i = 1),
+             .after = cohort) %>%
+      mutate(weight = ifelse(modality == "none", weight * 4 / 3, weight * 6 / 7),
+             wt_diff_metric = weight * diff_metric)
+
+meester_perm <- meester_param %>%
+      permute_uptake_switch() %>% 
+      filter(out_metric == "wt_diff_metric")
+
+meester_perm %>% 
+      filter(cohort == 55,
+             adh_scen_lab == "max") %>% 
+      select(!adh_scen_lab) %>% 
+      viz_switch_vs_stay_contour_lines(pop_data     = .,
+                                       contour_vec  = seq(-0.06, 0.08, 0.02),
+                                       lab_accuracy = 0.001,
+                                       scrn_uptake  = 0.6,
+                                       version      = "weighted",
+                                       color_vec    = s$crc_gradient[-(1:3)])
+```
+
+```{r}
+ggsave(filename = "fig_s7_meester_lyg.png",
+       plot     = get_last_plot(),
+       path     = here::here(s$trgt_path_viz),
+       width    = 8,
+       height   = 3,
+       units    = "in",
+       device   = "png",
+       dpi      = 300,
+       bg       = "white")
+```
+
+```{r}
+build_break_even_table(dat = meester_perm, scrn_uptake = 0.6)
+```
+
+```{r}
+create_param_df(meester_perm) %>% 
+      filter(cohort == 55 & adh_lvl == "max" & run == "CRC-SPIN") %>% # 0.571 (0.3997)
+      calc_trade_off(param_mtx = .,
+                     param_type = "switching",
+                     param_value = 0.5,
+                     scrn_uptake = 0.6,
+                     correct = TRUE)
+```
+
+```{r}
+create_param_df(meester_perm) %>% 
+      # filter(cohort == 55 & adh_lvl == "max" & run == "CRC-SPIN") %>% # 0.571 (0.3997)
+      filter(cohort == 55 & adh_lvl == "max" & run == "MISCAN") %>%   # 0.33 (0.231)
+      calc_trade_off(param_mtx = .,
+                     param_type = "switching",
+                     param_value = 0.5,
+                     scrn_uptake = 0.6,
+                     correct = TRUE)
+```
+
