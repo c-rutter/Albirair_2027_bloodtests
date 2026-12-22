@@ -1,7 +1,8 @@
 ---
-title: 'AGA Paper 3: Supplementary Analyses'
+title: "Cost-Effectiveness of Blood-Based Colorectal Cancer Screening in the US Population: A Microsimulation Study across Cohorts with Heterogenous Screening Histories"
+subtitle: "Supplementary Analyses"
 author: "Mohamed Albirair"
-date: "`r Sys.Date()`"
+date: "Mon, Dec 22, 2026"
 output: html_document
 ---
 
@@ -15,6 +16,83 @@ output: html_document
 ```{r}
 # Load simulation data
 # load("../outputs/aga3_runs.RData")
+```
+
+```{r}
+# Function for panel viz
+banner <- function(txt, line = TRUE) {
+      plot <- ggplot() +
+            annotate("text", x = 0.5, y = 0.1, label = txt,
+                     hjust = 0.5, vjust = 0,
+                     fontface = "bold", size = 4) +
+            scale_x_continuous(limits = c(0, 1), expand = c(0, 0)) +
+            scale_y_continuous(limits = c(0, 1), expand = c(0, 0)) +
+            coord_cartesian(clip = "off") +
+            theme_void()
+      
+      if (line) {
+            plot <- plot + annotate("segment", x = 0, xend = 1, y = 1, yend = 1,
+                                    colour = "black", linewidth = 0.1)
+      }
+      plot
+}
+
+switch_banners <- list(
+      banner(txt = "55 YO cohort, imperfect screening adherence, perfect follow-up colonoscopy adherence", line = FALSE),
+      banner(txt = "55 YO cohort, imperfect screening adherence, imperfect follow-up colonoscopy adherence", line = TRUE),
+      banner(txt = "65 YO cohort, perfect adherence", line = TRUE),
+      banner(txt = "65 YO cohort, imperfect screening adherence, perfect follow-up colonoscopy adherence", line = TRUE),
+      banner(txt = "65 YO cohort, imperfect screening adherence, imperfect follow-up colonoscopy adherence", line = TRUE)
+)
+
+cohort_banners <- list(banner(txt = "55 YO cohort, perfect screening adherence",
+                              line = FALSE),
+                       banner(txt = "55 YO cohort, imperfect screening adherence"),
+                       banner(txt = "65 YO cohort, perfect screening adherence"),
+                       banner(txt = "65 YO cohort, imperfect screening adherence"))
+
+cohort_sens_banners <- list(banner(txt = "55 YO cohort, imperfect screening adherence",
+                                   line = FALSE),
+                            banner(txt = "65 YO cohort, perfect screening adherence"),
+                            banner(txt = "65 YO cohort, imperfect screening adherence"))
+
+modality_banners <- list(banner(txt = "FIT", line = FALSE),
+                         banner(txt = "mt-sDNA"),
+                         banner(txt = "Colonoscopy"))
+
+# Plot order
+switch_design_layout <- "
+AAA
+F#G
+BBB
+H#I
+CCC
+J#K
+DDD
+L#M
+EEE
+N#O
+"
+
+full_cohort_design_layout <- "
+A
+E
+B
+F
+C
+G
+D
+H
+"
+
+sensitivity_cohort_design_layout <- "
+A
+E
+B
+F
+C
+G
+"
 ```
 
 # All Simulation Scenarios
@@ -71,7 +149,11 @@ switch_qalyg_55_imperf_col_perf <- viz_switch(
       # https://github.com/tidyverse/ggplot2/issues/5694
       theme_recursive(axis.ticks.x.bottom = element_blank(),
                       axis.text.x.bottom  = element_blank(),
-                      axis.title.x.bottom = element_blank())
+                      axis.title.x.bottom = element_blank(),
+                      # axis.title.x.top    = element_blank(),
+                      axis.ticks.x.top    = element_blank(),
+                      axis.line.x.top     = element_blank(),
+                      axis.line.x.bottom  = element_blank())
 
 switch_qalyg_55_imperf_col_imperf <- viz_switch(
       metric_inpt     = "qaly",
@@ -90,10 +172,11 @@ switch_qalyg_55_imperf_col_imperf <- viz_switch(
       aspect_ratio    = 1 / 5
 ) +
       # https://github.com/tidyverse/ggplot2/issues/5694
-      theme_recursive(axis.ticks.x = element_blank(),
-                      axis.text.x  = element_blank(),
-                      axis.title.x = element_blank(),
-                      axis.line.x.top = element_blank())
+      theme_recursive(axis.ticks.x       = element_blank(),
+                      axis.text.x        = element_blank(),
+                      axis.title.x       = element_blank(),
+                      axis.line.x.top    = element_blank(),
+                      axis.line.x.bottom = element_blank())
 
 switch_qalyg_65_perf   <- viz_switch(
       metric_inpt     = "qaly",
@@ -111,10 +194,11 @@ switch_qalyg_65_perf   <- viz_switch(
       aspect_ratio    = 1 / 5
 ) +
       # https://github.com/tidyverse/ggplot2/issues/5694
-      theme_recursive(axis.ticks.x = element_blank(),
-                      axis.text.x  = element_blank(),
-                      axis.title.x = element_blank(),
-                      axis.line.x.top = element_blank())
+      theme_recursive(axis.ticks.x       = element_blank(),
+                      axis.text.x        = element_blank(),
+                      axis.title.x       = element_blank(),
+                      axis.line.x.top    = element_blank(),
+                      axis.line.x.bottom = element_blank())
 
 switch_qalyg_65_imperf_col_perf <- viz_switch(
       metric_inpt     = "qaly",
@@ -133,10 +217,11 @@ switch_qalyg_65_imperf_col_perf <- viz_switch(
       aspect_ratio    = 1 / 5
 ) +
       # https://github.com/tidyverse/ggplot2/issues/5694
-      theme_recursive(axis.ticks.x = element_blank(),
-                      axis.text.x  = element_blank(),
-                      axis.title.x = element_blank(),
-                      axis.line.x.top = element_blank())
+      theme_recursive(axis.ticks.x       = element_blank(),
+                      axis.text.x        = element_blank(),
+                      axis.title.x       = element_blank(),
+                      axis.line.x.top    = element_blank(),
+                      axis.line.x.bottom = element_blank())
 
 switch_qalyg_65_imperf_col_imperf <- viz_switch(
       metric_inpt     = "qaly",
@@ -186,7 +271,11 @@ switch_costs_55_imperf_col_perf <- viz_switch(
       # https://github.com/tidyverse/ggplot2/issues/5694
       theme_recursive(axis.ticks.x.bottom = element_blank(),
                       axis.text.x.bottom  = element_blank(),
-                      axis.title.x.bottom = element_blank())
+                      axis.title.x.bottom = element_blank(),
+                      # axis.title.x.top    = element_blank(),
+                      axis.ticks.x.top    = element_blank(),
+                      axis.line.x.top     = element_blank(),
+                      axis.line.x.bottom  = element_blank())
 
 switch_costs_55_imperf_col_imperf <- viz_switch(
       metric_inpt     = "costs",
@@ -205,10 +294,11 @@ switch_costs_55_imperf_col_imperf <- viz_switch(
       aspect_ratio    = 1 / 5
 ) +
       # https://github.com/tidyverse/ggplot2/issues/5694
-      theme_recursive(axis.ticks.x = element_blank(),
-                      axis.text.x  = element_blank(),
-                      axis.title.x = element_blank(),
-                      axis.line.x.top = element_blank())
+      theme_recursive(axis.ticks.x       = element_blank(),
+                      axis.text.x        = element_blank(),
+                      axis.title.x       = element_blank(),
+                      axis.line.x.top    = element_blank(),
+                      axis.line.x.bottom = element_blank())
 
 switch_costs_65_perf   <- viz_switch(
       metric_inpt     = "costs",
@@ -226,10 +316,11 @@ switch_costs_65_perf   <- viz_switch(
       aspect_ratio    = 1 / 5
 ) +
       # https://github.com/tidyverse/ggplot2/issues/5694
-      theme_recursive(axis.ticks.x = element_blank(),
-                      axis.text.x  = element_blank(),
-                      axis.title.x = element_blank(),
-                      axis.line.x.top = element_blank())
+      theme_recursive(axis.ticks.x       = element_blank(),
+                      axis.text.x        = element_blank(),
+                      axis.title.x       = element_blank(),
+                      axis.line.x.top    = element_blank(),
+                      axis.line.x.bottom = element_blank())
 
 switch_costs_65_imperf_col_perf <- viz_switch(
       metric_inpt     = "costs",
@@ -248,10 +339,11 @@ switch_costs_65_imperf_col_perf <- viz_switch(
       aspect_ratio    = 1 / 5
 ) +
       # https://github.com/tidyverse/ggplot2/issues/5694
-      theme_recursive(axis.ticks.x = element_blank(),
-                      axis.text.x  = element_blank(),
-                      axis.title.x = element_blank(),
-                      axis.line.x.top = element_blank())
+      theme_recursive(axis.ticks.x       = element_blank(),
+                      axis.text.x        = element_blank(),
+                      axis.title.x       = element_blank(),
+                      axis.line.x.top    = element_blank(),
+                      axis.line.x.bottom = element_blank())
 
 switch_costs_65_imperf_col_imperf <- viz_switch(
       metric_inpt     = "costs",
@@ -286,8 +378,6 @@ E#F
 G#H
 I#J"
 
-# (switch_qalyg_55_imperf / switch_qalyg_65_perf / switch_qalyg_65_imperf) |
-#       (switch_costs_55_imperf / switch_costs_65_perf / switch_costs_65_imperf) + 
 switch_qalyg_55_imperf_col_perf + switch_costs_55_imperf_col_perf +
       switch_qalyg_55_imperf_col_imperf + switch_costs_55_imperf_col_imperf +
       switch_qalyg_65_perf + switch_costs_65_perf + 
@@ -302,12 +392,27 @@ switch_qalyg_55_imperf_col_perf + switch_costs_55_imperf_col_perf +
       theme(legend.position = 'bottom')
 ```
 
+```{r, fig.width=10, fig.height=14}
+switch_panels <- list(switch_qalyg_55_imperf_col_perf,   switch_costs_55_imperf_col_perf,
+                      switch_qalyg_55_imperf_col_imperf, switch_costs_55_imperf_col_imperf,
+                      switch_qalyg_65_perf,              switch_costs_65_perf,
+                      switch_qalyg_65_imperf_col_perf,   switch_costs_65_imperf_col_perf,
+                      switch_qalyg_65_imperf_col_imperf, switch_costs_65_imperf_col_imperf)
+
+patchwork::wrap_plots(c(switch_banners, switch_panels), # headers
+                      design  = switch_design_layout,
+                      widths  = c(1, 0.1, 1),
+                      heights = rep(c(0.11, 1), 5),
+                      guides  = "collect") &
+      theme(legend.position = "bottom")
+```
+
 ```{r}
-ggsave(filename = "fig_s1_qaly_cost_2.png",
+ggsave(filename = "fig_s1_qaly_cost.png",
        plot     = get_last_plot(),
        path     = here::here(s$trgt_path_viz),
-       width    = 9,
-       height   = 12,
+       width    = 10,
+       height   = 14,
        units    = "in",
        device   = "png",
        dpi      = 300,
@@ -366,7 +471,6 @@ imperf_55_lyg <- all_lyg %>%
                                        color_vec    = s$crc_gradient[-(1:5)]) +
       # https://github.com/tidyverse/ggplot2/issues/5694
       theme_recursive(axis.title.x = element_blank())
-      # theme(plot.margin = margin(t = -1, r = 0, b = -1, l = 0, unit = "line"))
 
 ## 65 YO, Perfect Adherence
 perf_65_lyg <- all_lyg %>%
@@ -395,6 +499,8 @@ imperf_65_lyg <- all_lyg %>%
                                        version      = "weighted",
                                        lab_accuracy = 1e-3,
                                        color_vec    = s$crc_gradient[-(1:4)])
+
+lyg_panels <- list(perf_55_lyg, imperf_55_lyg, perf_65_lyg, imperf_65_lyg)
 ```
 
 ```{r, fig.height=10, fig.width=8}
@@ -406,16 +512,23 @@ imperf_65_lyg <- all_lyg %>%
       theme(legend.position = 'none')
 ```
 
-```{r}
-ggsave(filename = "fig_s2_ly.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 10,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+```{r, fig.width=8, fig.height=10}
+png(filename = here::here(s$trgt_path_viz, "fig_s2_ly.png"),
+    width    = 8,
+    height   = 12,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
+patchwork::wrap_plots(c(cohort_banners, lyg_panels), # headers
+                      design  = full_cohort_design_layout,
+                      widths  = 1,
+                      heights = rep(c(0.18, 1), 4),
+                      guides  = "collect") &
+      theme(legend.position = "none")
+
+dev.off()
 ```
 
 --------------------------------------------------------------------------------
@@ -482,7 +595,6 @@ imperf_55_qalyg <- all_qalyg %>%
                                        color_vec    = s$crc_gradient[-(1:4)]) +
       # https://github.com/tidyverse/ggplot2/issues/5694
       theme_recursive(axis.title.x = element_blank())
-      # theme(plot.margin = margin(t = -1, r = 0, b = -1, l = 0, unit = "line"))
 
 ## 65 YO, Perfect Adherence
 perf_65_qalyg <- all_qalyg %>%
@@ -511,6 +623,8 @@ imperf_65_qalyg <- all_qalyg %>%
                                        version      = "weighted",
                                        lab_accuracy = 1e-3,
                                        color_vec    = s$crc_gradient[-(1:3)])
+
+qalyg_panels <- list(imperf_55_qalyg, perf_65_qalyg, imperf_65_qalyg)
 ```
 
 ```{r, fig.height=8, fig.width=8}
@@ -522,16 +636,23 @@ imperf_65_qalyg <- all_qalyg %>%
       theme(legend.position = 'none')
 ```
 
-```{r}
-ggsave(filename = "fig_s3_qaly.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 8,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+```{r, fig.width=8, fig.height=8}
+png(filename = here::here(s$trgt_path_viz, "fig_s3_qaly.png"),
+    width    = 8,
+    height   = 8,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
+patchwork::wrap_plots(c(cohort_sens_banners, qalyg_panels), # headers
+                      design  = sensitivity_cohort_design_layout,
+                      widths  = 1,
+                      heights = rep(c(0.11, 1), 3),
+                      guides  = "collect") &
+      theme(legend.position = "none")
+
+dev.off()
 ```
 
 ### Costs
@@ -572,7 +693,6 @@ imperf_55_costs <- all_costs %>%
                                        color_vec    = s$crc_gradient[-(1:6)]) +
       # https://github.com/tidyverse/ggplot2/issues/5694
       theme_recursive(axis.title.x = element_blank())
-      # theme(plot.margin = margin(t = -1, r = 0, b = -1, l = 0, unit = "line"))
 
 ## 65 YO, Perfect Adherence
 perf_65_costs <- all_costs %>%
@@ -601,6 +721,8 @@ imperf_65_costs <- all_costs %>%
                                        version      = "weighted",
                                        lab_accuracy = 1,
                                        color_vec    = s$crc_gradient[-(1:6)])
+
+cost_panels <- c(perf_55_costs, imperf_55_costs, perf_65_costs, imperf_65_costs)
 ```
 
 ```{r, fig.height=10, fig.width=8}
@@ -612,16 +734,23 @@ perf_55_costs + imperf_55_costs + perf_65_costs + imperf_65_costs +
       theme(legend.position = 'none')
 ```
 
-```{r}
-ggsave(filename = "fig_s4_cost.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 10,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+```{r, fig.width=8, fig.height=10}
+png(filename = here::here(s$trgt_path_viz, "fig_s4_cost.png"),
+    width    = 8,
+    height   = 10,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
+patchwork::wrap_plots(c(cohort_banners, cost_panels), # headers
+                      design  = full_cohort_design_layout,
+                      widths  = 1,
+                      heights = rep(c(0.18, 1), 4),
+                      guides  = "collect") &
+      theme(legend.position = "none")
+
+dev.off()
 ```
 
 ### NMB
@@ -670,6 +799,8 @@ imperf_65_nmb120 <- all_nmb120 %>%
                                        ar_inpt      = 3 / 7,
                                        version      = "weighted",
                                        color_vec    = s$crc_gradient)
+
+nmb_panel <- c(imperf_55_nmb120, perf_65_nmb120, imperf_65_nmb120)
 ```
 
 ```{r, fig.height=8, fig.width=8}
@@ -681,16 +812,23 @@ imperf_65_nmb120 <- all_nmb120 %>%
       theme(legend.position = 'none')
 ```
 
-```{r}
-ggsave(filename = "fig_s5_nmb.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 8,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+```{r, fig.width=8, fig.height=8}
+png(filename = here::here(s$trgt_path_viz, "fig_s5_nmb.png"),
+    width    = 8,
+    height   = 8,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
+patchwork::wrap_plots(c(cohort_sens_banners, nmb_panel),
+                      design  = sensitivity_cohort_design_layout,
+                      widths  = 1,
+                      heights = rep(c(0.11, 1), 3),
+                      guides  = "collect") &
+      theme(legend.position = "none")
+
+dev.off()
 ```
 
 #### NMB by Modality
@@ -712,8 +850,11 @@ nmb_fit <- all_nmb120_test %>%
       viz_switch_vs_stay_contour_lines(pop_data     = .,
                                        contour_vec  = seq(-15e2, 2e3, 500),
                                        lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
                                        version      = "weighted",
-                                       color_vec    = s$crc_gradient[4:12])
+                                       color_vec    = s$crc_gradient[4:12]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
 
 # mt-sDNA
 nmb_mtsdna <- all_nmb120_test %>%
@@ -725,8 +866,11 @@ nmb_mtsdna <- all_nmb120_test %>%
       viz_switch_vs_stay_contour_lines(pop_data     = .,
                                        contour_vec  = seq(-15e2, 2e3, 5e2),
                                        lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
                                        version      = "weighted",
-                                       color_vec    = s$crc_gradient[4:12])
+                                       color_vec    = s$crc_gradient[4:12]) +
+      # https://github.com/tidyverse/ggplot2/issues/5694
+      theme_recursive(axis.title.x = element_blank())
 
 # Col only
 nmb_col <- all_nmb120_test %>%
@@ -738,8 +882,11 @@ nmb_col <- all_nmb120_test %>%
       viz_switch_vs_stay_contour_lines(pop_data     = .,
                                        contour_vec  = seq(-5e3, 2e3, 1e3),
                                        lab_accuracy = 1,
+                                       ar_inpt      = 3 / 7,
                                        version      = "weighted",
                                        color_vec    = s$crc_gradient[2:12])
+
+modality_panel <- c(nmb_fit, nmb_mtsdna, nmb_col)
 ```
 
 ```{r, fig.height=8, fig.width=8}
@@ -752,16 +899,23 @@ nmb_col <- all_nmb120_test %>%
       theme(legend.position = 'none')
 ```
 
-```{r}
-ggsave(filename = "fig_s5_nmb_test.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 8,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+```{r, fig.width=8, fig.height=8}
+png(filename = here::here(s$trgt_path_viz, "fig_s5_nmb_test.png"),
+    width    = 8,
+    height   = 8,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
+patchwork::wrap_plots(c(modality_banners, modality_panel),
+                      design  = sensitivity_cohort_design_layout,
+                      widths  = 1,
+                      heights = rep(c(0.11, 1), 3),
+                      guides  = "collect") &
+      theme(legend.position = "none")
+
+dev.off()
 ```
 
 
@@ -848,6 +1002,80 @@ map(.x = list(all_lyg, all_qalyg, all_costs, all_nmb120),
                 row.names = FALSE)
 ```
 
+### Table: All Ranges by Test
+
+```{r}
+all_ranges_test_list <- list(
+      switch = full_join(x  = calc_switch_metric(metric_inpt = "costs") %>% 
+                               calc_switch_metric_range(metric_inpt = .,
+                                                        metric_lab  = "Cost",
+                                                        by_test     = TRUE),
+                         y  = calc_switch_metric(metric_inpt = "qaly") %>% 
+                               calc_switch_metric_range(metric_inpt = .,
+                                                        metric_lab  = "QALYG",
+                                                        by_test     = TRUE),
+                         by = join_by(metric, cohort, run, adh, test, 
+                                      min_change, max_change)
+      ) %>% 
+            mutate(scen_cat = "Switching only", .before = 1),
+      
+      
+      cohort = map(.x = c("qaly", "costs", "nmb_120"),
+                   .f = function(x) {
+                         compare_cohort_scen_metric(x) %>% 
+                               permute_uptake_switch(interval = 0.5, by_test = TRUE) %>% 
+                               filter(out_metric == "wt_diff_metric") %>% 
+                               mutate(adh = ifelse(test = adh_scen_lab == "max",
+                                                   yes  = "Perfect",
+                                                   no   = "Imperfect")) %>% 
+                               group_by(metric, cohort, run, adh, test) %>% 
+                               reframe(min_change = min(pop_metric),
+                                       max_change = max(pop_metric)) %>% 
+                               mutate(metric  = recode_values(x = metric,
+                                                              "qaly"    ~ "QALYG",
+                                                              "costs"   ~ "Cost",
+                                                              "nmb_120" ~ "NMB"),
+                                      .before = 1)
+                   }) %>% 
+            list_rbind() %>% 
+            mutate(scen_cat = "Switching &\ninitiation", .before = 1)
+) %>% 
+      map(.x = .,
+          .f = function(df) {
+                df %>% 
+                      pivot_longer(cols = ends_with("_change"),
+                                   names_to = "limit",
+                                   values_to = "change") %>% 
+                      mutate(limit        = str_remove(limit, "_change"),
+                             cohort       = factor(cohort,
+                                                   labels = c("55 YO cohort", "65 YO cohort")),
+                             adh          = factor(adh,
+                                                   levels = c("Perfect", "Imperfect")),
+                             scen_cat     = factor(x = scen_cat,
+                                                   levels = c("Switching only",
+                                                              "Switching &\ninitiation"),
+                                                   labels = c("Conditional:\nprior screening",
+                                                              "Cohort-level:\nnet outcomes")),
+                             placeholder  = "placeholder",
+                             scale_change = ifelse(test = metric == "QALYG",
+                                                   yes  = change * 1e5,
+                                                   no   = change))
+          })
+
+all_ranges_test_list_rbind <- all_ranges_test_list %>% 
+      list_rbind() %>% 
+      mutate(across(.cols = ends_with("_val"),
+                              .fns  = ~ ifelse(test = metric %in% c("costs", "nmb_120"),
+                                               scales::label_dollar(accuracy = 1)(.),
+                                               scales::label_comma(accuracy = 0.001)(.)))) %>% 
+                mutate(range = paste0("(",  min_val, ", ", max_val, ")"),
+                       .keep = "unused") %>% 
+                pivot_wider(id_cols     = c(metric, cohort, run),
+                            names_from  = adh_scen_lab,
+                            values_from = range)
+```
+
+
 --------------------------------------------------------------------------------
 
 ### LYG for Comparison with Meester et al (Supplementary)
@@ -863,6 +1091,14 @@ meester_perm <- meester_param %>%
       permute_uptake_switch() %>% 
       filter(out_metric == "wt_diff_metric")
 
+png(filename = here::here(s$trgt_path_viz, "fig_s7_meester_lyg.png"),
+    width    = 8,
+    height   = 3,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
 meester_perm %>% 
       filter(cohort == 55,
              adh_scen_lab == "max") %>% 
@@ -873,22 +1109,14 @@ meester_perm %>%
                                        scrn_uptake  = 0.6,
                                        version      = "weighted",
                                        color_vec    = s$crc_gradient[-(1:3)])
+
+dev.off()
 ```
 
 ```{r}
-ggsave(filename = "fig_s7_meester_lyg.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 3,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
-```
-
-```{r}
-build_break_even_table(dat = meester_perm, scrn_uptake = 0.6)
+build_break_even_table(dat = meester_perm, scrn_uptake = 0.6) %>% 
+      filter(Cohort == 55,
+             Adherence == "max")
 ```
 
 ```{r}
@@ -903,8 +1131,8 @@ create_param_df(meester_perm) %>%
 
 ```{r}
 create_param_df(meester_perm) %>% 
-      # filter(cohort == 55 & adh_lvl == "max" & run == "CRC-SPIN") %>% # 0.571 (0.3997)
-      filter(cohort == 55 & adh_lvl == "max" & run == "MISCAN") %>%   # 0.33 (0.231)
+      # filter(cohort == 55 & adh_lvl == "max" & run == "CRC-SPIN") %>% 
+      filter(cohort == 55 & adh_lvl == "max" & run == "MISCAN") %>%
       calc_trade_off(param_mtx = .,
                      param_type = "switching",
                      param_value = 0.5,

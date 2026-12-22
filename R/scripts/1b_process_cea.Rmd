@@ -1,7 +1,7 @@
 ---
 title: "Processes Cost-Effectiveness Analysis (CEA) Outcomes"
 author: "Mohamed Albirair"
-date: "`r Sys.Date()`"
+date: "Mon, Dec 22, 2026"
 output: html_document
 ---
 
@@ -33,7 +33,6 @@ cea_uniqid <- list(crcspin = crcspin_data %>%
 # Process CEA outcomes
 cea_output <- map(.x = list(crcspin = crcspin_data %>% filter(year >= 2025),
                             miscan  = miscan %>% filter(year >= 2025)),
-                            # Q: Why do we start calculating only from 2025?),
                   .f = ~ process_cea_outcomes_comp(
                         raw_results             = .x,
                         cea_weights             = inp$cea_weights,
@@ -48,12 +47,12 @@ cea_output <- map(.x = list(crcspin = crcspin_data %>% filter(year >= 2025),
 
 # Create target study outcomes
 cea_output_prcs <- map2(.x = list(crcspin = cea_uniqid$crcspin,
-                               miscan  = cea_uniqid$miscan),
-                     .y = list(crcspin = cea_output$crcspin,
-                               miscan  = cea_output$miscan),
-                     .f = ~ full_join(x  = .x,
-                                      y  = .y,
-                                      by = join_by(run, scen_id))) %>% 
+                                  miscan  = cea_uniqid$miscan),
+                        .y = list(crcspin = cea_output$crcspin,
+                                  miscan  = cea_output$miscan),
+                        .f = ~ full_join(x  = .x,
+                                         y  = .y,
+                                         by = join_by(run, scen_id))) %>% 
       map(.x = .,
           .f = function(df) {
                 df %>% 
@@ -82,7 +81,6 @@ cea_out_list <- cea_output_prcs %>%
                                            "n_crc_cases", "n_crc_dth")) %>% 
                       split(.$metric)
           })
-      
 ```
 
 ```{r}

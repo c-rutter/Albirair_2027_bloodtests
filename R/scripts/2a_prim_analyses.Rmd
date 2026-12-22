@@ -1,7 +1,8 @@
 ---
-title: 'AGA Paper 3: Primary Analyses'
+title: "Cost-Effectiveness of Blood-Based Colorectal Cancer Screening in the US Population: A Microsimulation Study across Cohorts with Heterogenous Screening Histories"
+subtitle: "Primary Analysis"
 author: "Mohamed Albirair"
-date: "`r Sys.Date()`"
+date: "Mon, Dec 22, 2026"
 output: html_document
 ---
 
@@ -127,6 +128,14 @@ all_qalyg %>%
 ### Visualize QALYG
 
 ```{r}
+png(filename = here::here(s$trgt_path_viz, "fig_3_qalyg_55.png"),
+    width    = 8,
+    height   = 3,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
 all_qalyg %>% 
       filter(cohort == 55,
              adh_scen_lab == "max") %>% 
@@ -139,18 +148,8 @@ all_qalyg %>%
                                        lab_accuracy = 1e-3,
                                        color_vec   = s$crc_gradient[-(1:2)],
                                        ar_inpt     = 4 / 7)
-```
 
-```{r}
-ggsave(filename = "fig_3_qalyg_55.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 3,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+dev.off()
 ```
 
 ## NMB 120
@@ -178,6 +177,14 @@ all_nmb120 %>%
 ### Visualize NMB
 
 ```{r}
+png(filename = here::here(s$trgt_path_viz, "fig_4_nmb_55.png"),
+    width    = 8,
+    height   = 3,
+    units    = "in",
+    type     = "cairo",
+    res      = 300,
+    bg       = "white")
+
 all_nmb120 %>%
       filter(cohort == 55,
              adh_scen_lab == "max") %>% 
@@ -187,18 +194,8 @@ all_nmb120 %>%
                                        lab_accuracy = 1,
                                        version      = "weighted",
                                        color_vec    = s$crc_gradient)
-```
 
-```{r}
-ggsave(filename = "fig_4_nmb_55.png",
-       plot     = get_last_plot(),
-       path     = here::here(s$trgt_path_viz),
-       width    = 8,
-       height   = 3,
-       units    = "in",
-       device   = "png",
-       dpi      = 300,
-       bg       = "white")
+dev.off()
 ```
 
 ### Break-Even Lines and Trade-offs
@@ -221,13 +218,13 @@ all_nmb120 %>%
 all_ranges_list <- list(
       switch = full_join(x  = calc_switch_metric(metric_inpt = "costs") %>% 
                                calc_switch_metric_range(metric_inpt = .,
-                                                        metric_lab  = "Cost",
-                                                        by_test     = TRUE),
+                                                        metric_lab  = "Cost"),
+                                                        # by_test     = TRUE),
                          y  = calc_switch_metric(metric_inpt = "qaly") %>% 
                                calc_switch_metric_range(metric_inpt = .,
-                                                        metric_lab  = "QALYG",
-                                                        by_test     = TRUE),
-                         by = join_by(metric, cohort, run, test, adh,
+                                                        metric_lab  = "QALYG"),
+                                                        # by_test     = TRUE),
+                         by = join_by(metric, cohort, run, adh, # test, 
                                       min_change, max_change)
       ) %>% 
             mutate(scen_cat = "Switching only", .before = 1),
@@ -265,8 +262,10 @@ all_ranges_list <- list(
                              adh          = factor(adh,
                                                    levels = c("Perfect", "Imperfect")),
                              scen_cat     = factor(x = scen_cat,
-                                                   levels = c("Switching only", "Switching &\ninitiation"),
-                                                   labels = c("Switching only\n(prior screening only)", "Switching & initiation\n(full cohort)")),
+                                                   levels = c("Switching only",
+                                                              "Switching &\ninitiation"),
+                                                   labels = c("Conditional:\nprior screening",
+                                                              "Cohort-level:\nnet outcomes")),
                              placeholder  = "placeholder",
                              scale_change = ifelse(test = metric == "QALYG",
                                                    yes  = change * 1e5,
@@ -274,39 +273,121 @@ all_ranges_list <- list(
           })
 
 all_ranges_list_both <- all_ranges_list %>% 
-      list_rbind() %>% 
-      mutate(test = as.character(test)) %>% 
-      mutate(test = replace_na(test, "")) %>% 
-      mutate(test = forcats::fct_inorder(test))
+      list_rbind() #%>% 
+      # mutate(test = as.character(test)) %>% 
+      # mutate(test = replace_na(test, "")) %>% 
+      # mutate(test = forcats::fct_inorder(test))
 
 ```
 
 ### Visualize
 
 ```{r}
-all_ranges_list_both %>% 
-      filter(scen_cat == "Switching only\n(prior screening only)",
-             test == "FIT",
-             cohort == "65 YO cohort",
-             adh == "Imperfect",
-             metric == "QALYG",
-             run == "MISCAN")
-```
+neg_range <- create_neg_range(dset = all_ranges_list_both)
+pos_range <- create_pos_range(dset = all_ranges_list_both)
 
-```{r}
-bind_rows(neg = create_neg_range(all_ranges_list_both),
-          pos = create_pos_range(all_ranges_list_both), .id = "side") %>%
-  filter(metric == "QALYG", test == "FIT", run == "MISCAN") %>%
-  select(side, scen_cat, col_var, cohort_adh, min, max)
-```
-
-```{r}
-all_ranges_test_viz <- viz_metric_ranges(trgt_grp   = "both") +
-      ggh4x::force_panelsizes(rows = grid::unit(c(1.00, 0.50, 0.75,
-                                                  1.00, 0.50, 0.75,
-                                                  1.00, 1.00, 1.00), "null"),
-                              respect = FALSE) +
-      theme(aspect.ratio = 1 / 5)
+all_ranges_plot <- all_ranges_list_both %>% 
+      ggplot() + #aes(color = adh)
+      geom_linerange(data = neg_range,
+                     mapping = aes(xmin = min,
+                                   xmax = max,
+                                   y    = placeholder,
+                                   col  = col_var),
+                     linewidth = 3.1, #-------------------------------changed here
+                     position = position_dodge2(width = 1, reverse = TRUE),
+                     alpha = 0.75) +
+      geom_text(data     = neg_range,
+                mapping  = aes(x     = min - 500,
+                               y     = placeholder,
+                               label = ifelse(test = cohort_adh == "55 perfect" & 
+                                                    metric == "QALYG" &
+                                                    scen_cat == "Conditional:\nprior screening",
+                                              yes  = "★", # "⊗", # 
+                                              no   = ""),
+                               group = col_var),
+                # size     = 0.8,
+                vjust    = 0.3,
+                position = position_dodge2(width = 1, reverse = TRUE),
+                color    = "gray50") +
+      geom_linerange(data = pos_range,
+                     mapping = aes(xmin = min,
+                                   xmax = max,
+                                   y    = placeholder,
+                                   col  = col_var),
+                     linewidth = 3.1, #-------------------------------changed here
+                     position = position_dodge2(width = 1, reverse = TRUE),
+                     alpha = 0.75) +
+      geom_text(data     = pos_range,
+                mapping  = aes(x     = max + 500,
+                               y     = placeholder,
+                               label = ifelse(test = cohort_adh == "55 perfect" & 
+                                                    !(metric == "QALYG" & 
+                                                            scen_cat == "Conditional:\nprior screening"),
+                                              yes  = "★", # "⊗", # 
+                                              no   = ""),
+                               group = col_var),
+                # size     = 0.8,
+                vjust    = 0.3,
+                position = position_dodge2(width = 1, reverse = TRUE),
+                color    = "gray50") +
+      geom_vline(xintercept = 0, linetype = 2, color = "#8B5A00") + 
+      scale_x_continuous(name     = "Incremental difference (from the status quo, in thousands)",
+                         limits   = c(-6e3, 6e3),
+                         breaks   = seq(-6e3, 6e3, 2e3),
+                         labels   = scales::label_comma(scale = 1 / 1e3),
+                         sec.axis = dup_axis(name = NULL)) +
+      scale_color_manual(breaks = c("a", "b", "c", "d", "e", "f", "g", "h"),
+                         labels = c(rep(x = "", times = 4),
+                                    rep(x = "",   times = 4)),
+                         values = c("a" = "#DE6E4B",    # 55 perf unfav
+                                    "b" = "#FBCEB1",    # 55 imperf unfav
+                                    "c" = "#7B4A2D",    # 65 perf unfav
+                                    "d" = "#C4977A",    # 65 imperf unfav
+                                    "e" = "#3EB766",    # 55 perf fav
+                                    "f" = "#96D4AA",    # 55 imperf fav
+                                    "g" = "#28666E",    # 65 perf fav
+                                    "h" = "#7C9885")) + # 65 imprf fav
+      
+      ggh4x::facet_nested(
+            # https://teunbrand.github.io/ggh4x/articles/Facets.html#nested-facets
+            # https://stackoverflow.com/questions/14262497/fixing-the-order-of-facets-in-ggplot
+            scen_cat + 
+                  factor(metric,
+                         levels = c("QALYG", "Cost", "NMB"),
+                         labels = c("QALYG°", "\u0394USD", "NMB")) ~
+                  run,
+            nest_line = element_blank(), # element_line(linetype = 1, linewidth = 0.5), # 
+            solo_line = TRUE,
+            switch = "y",
+            strip = ggh4x::strip_nested(size = "variable") # free strip sizes
+      ) +
+      labs(y = NULL,
+           color = NULL,
+           caption = "°All metrics are reported per person, except QALYG is per 100,000 persons") +
+      guides(color = guide_legend(nrow         = 2,
+                                  byrow        = FALSE,
+                                  override.aes = list(size = 2))) +
+      # theme_minimal() +
+      theme_caviz +
+      theme(aspect.ratio         = 1 / 7,
+            axis.text.x          = element_text(size = 10),
+            axis.title.x         = element_text(size = 10),
+            axis.title.x.bottom  = element_text(size = 10),
+            strip.text.x         = element_text(size = 10),
+            axis.ticks.x         = element_line(linewidth = 0.5),
+            axis.line.x          = element_line(color = "black"),
+            legend.position      = "none",
+            strip.placement      = "outside",
+            plot.caption         = element_text(size = 8, face = "italic", hjust = 0.5),
+            panel.spacing.x      = unit(2, "lines"),
+            panel.spacing.y      = unit(0.05, "in"),
+            # panel.grid.major.y = element_blank(),
+            strip.text.y.left    = element_blank() # First remove existing
+            ) +
+      # https://stackoverflow.com/questions/40484090/rotate-switched-facet-labels-in-ggplot2-facet-grid
+      theme(strip.text.y.left    = element_text(size = 9, angle = 0, hjust = 1),
+            axis.text.y          = element_blank(),
+            ggh4x.facet.nestline = element_line(linetype = 1, linewidth = 0.5))
 ```
 
 ### Visualization Post-Processing
@@ -402,8 +483,8 @@ make_legend_grob <- function() {
 # Step 3-----------------------------------------------------------------------#
 
 # ── Step a: build plot grob with tight margins ──────────────────────────────
-p_clean     <- all_ranges_test_viz +
-      theme(plot.margin = margin(t = 1, r = 1, b = -8, l = 1, unit = "pt"))
+p_clean     <- all_ranges_plot +
+      theme(plot.margin = margin(t = 1, r = 1, b = -5, l = 1, unit = "pt"))
 
 g_plot      <- ggplotGrob(p_clean)
 legend_grob <- make_legend_grob()  # your existing function
@@ -417,10 +498,42 @@ final <- gridExtra::arrangeGrob(g_plot,
 ```
 
 ```{r}
+graphics.off()
+
+# Save as png
+png(here::here(s$trgt_path_viz, "all_ranges_with_brackets.png"),
+    width = 8, height = 5, units = "in", res = 300)
+grid::grid.draw(final)
+
+# Upper bracket
+pBrackets::grid.brackets(x1 = unit(310, 'native'), y1 = unit(435, 'native'),
+                         x2 = unit(310, 'native'), y2 = unit(220, 'native'),
+                         h = 0.02, lwd = 1.5, col = "black")
+
+# Bottom bracket
+pBrackets::grid.brackets(x1 = unit(310, 'native'), y1 = unit(845, 'native'),
+                         x2 = unit(310, 'native'), y2 = unit(495, 'native'),
+                         h = 0.02, lwd = 1.5, col = "black")
+
+dev.off()
+```
+
+### Vizualization: Modality-Specific Ranges
+
+```{r, eval=FALSE,include=FALSE}
+all_ranges_test_viz <- viz_metric_ranges(trgt_grp   = "both") +
+      ggh4x::force_panelsizes(rows = grid::unit(c(1.00, 0.50, 0.75,
+                                                  1.00, 0.50, 0.75,
+                                                  1.00, 1.00, 1.00), "null"),
+                              respect = FALSE)
+```
+
+```{r, eval=FALSE, include=FALSE}
+# By test
 graphics.off()  # Start fresh
 
 # Save as .png first
-png(here::here(s$trgt_path_viz, "all_ranges_with_brackets_test_2.png"),
+png(here::here(s$trgt_path_viz, "all_ranges_with_brackets.png"),
     width = 8, height = 6.5, units = "in", res = 300)
 grid::grid.draw(final)
 

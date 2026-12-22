@@ -1,7 +1,7 @@
 #' @title A group of functions for detecting the break-even point across scenarios
 #'        and calculating a p_uptake value that corresponds to an inputted p_switch
 #'        value where pop_metric is equal to 0 (break-even point)
-#' @author Mohamed Albirair, MBBS, MPH, PhD; Claude
+#' @author Mohamed Albirair, MBBS, MPH, PhD; Claude (revisions and refinements)
 #' @returns A list of two objects:
 #'            1) A matrix showing the unit change in pop_metric corresponding to
 #'               a unit change in p_uptake and p_switch, by adh scenario
