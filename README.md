@@ -1,6 +1,6 @@
 # Blood-Based CRC Screening: Cost-Effectiveness Across Screening Histories
 
-R code for the analyses in *"Cost-Effectiveness of Blood-Based Colorectal Cancer Screening in the US: A Microsimulation Study across Cohorts with Heterogeneous Screening Histories"* (JNCI, [link: <TBD>]).
+R code for the analyses in *"Cost-Effectiveness of Blood-Based Colorectal Cancer Screening in the US: A Microsimulation Study across Cohorts with Heterogeneous Screening Histories"* (JNCI, [link: TBD]).
 
 The scripts in this repository do not run the microsimulation models themselves. Instead, it:
 1. Post-processes outputs from two microsimulation models (CRC-SPIN and MISCAN) into cohort-level cost-effectiveness outcomes (QALYs, life-years, costs, net monetary benefit) across simulation scenarios (e.g., adopting the blood test vs. continued status quo) defined by cohort (55, 65), adherence level (min, max) and microsimulation model (CRC-SPIN, MISCAN).
@@ -33,4 +33,5 @@ Packages used: curl (7.1.0), data.table (1.18.2.1), dplyr (1.2.1), geomtextpath 
 ## Citation, license and contact
 
 If you use this code or any of the custom functions, please cite this repo.
+
 Questions? Please, email [Mohamed Albirair](mtalbirair@gmail.com) or use GitHub issues.

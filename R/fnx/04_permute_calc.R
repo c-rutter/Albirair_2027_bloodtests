@@ -1,3 +1,8 @@
+################################################################################
+### Interpolating Cohort-Level Outcomes across Initiation and Switching Levels #
+################################################################################
+
+
 #' @title A function to expand simulation scenario outcome with p_uptake and p_switch permutations
 #' @author Mohamed Albirair, MBBS, MPH, PhD; Claude
 

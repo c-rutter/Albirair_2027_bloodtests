@@ -1,3 +1,9 @@
+################################################################################
+### Break-even Calculations ####################################################
+################################################################################
+
+
+
 #' @title A group of functions for detecting the break-even point across scenarios
 #'        and calculating a p_uptake value that corresponds to an inputted p_switch
 #'        value where pop_metric is equal to 0 (break-even point)

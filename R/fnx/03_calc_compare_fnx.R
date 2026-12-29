@@ -1,5 +1,5 @@
 ################################################################################
-### A groups of custom functions for metric calculations and comparisons across groups
+### Custom functions for metric calculations and comparisons across groups #####
 ################################################################################
 
 
