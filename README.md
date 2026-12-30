@@ -23,14 +23,14 @@ repository/
 
 ## Getting started
 
-1. Clone the repo and open the project in R.
-2. Install the exact package versions (use: `renv::restore()`)
-3. Ensure that you have access to the data and set your local paths in the `settings.yml` file.
-4. Run the scripts in the same order as in the repo orientation. Note: Custom function scripts are categorized into numbered files reflecting order of execution.
+1. Clone the repo and open the .Rproj file in RStudio (or set your working directory to the project root).
+2. Install required packages. See packages used below.
+3. Configure data paths and update the local file paths in the `settings.yml` file. Note: Ensure you have access to the required data--they will be made available upon request, please contact [Mohamed Albirair](mtalbirair@gmail.com).
+4. Run the scripts sequentially following the same order as in the repo orientation outlined above. Note: Custom function scripts are categorized into numbered files reflecting order of execution.
 
 Packages used: curl (7.1.0), data.table (1.18.2.1), dplyr (1.2.1), geomtextpath (0.2.0), ggh4x (0.3.1), ggpp (0.6.0), ggpubr (0.6.3), grid (4.6.0), gridExtra (2.3), gtable (0.3.6), here (1.0.2), janitor (2.2.1), knitr (1.51), legendry (0.2.4.9000), magrittr (2.0.5), metR (0.18.3), patchwork (1.3.2), pBrackets (1.0.1), readr (2.2.0), readxl (1.4.5), rlang (1.2.0), rmarkdown (2.31), scales (1.4.0), tidyr (1.3.2), tidyverse (2.0.0), yaml (2.3.12)
 
-## Citation, license and contact
+## Citation and contact
 
 If you use this code or any of the custom functions, please cite this repo.
 
